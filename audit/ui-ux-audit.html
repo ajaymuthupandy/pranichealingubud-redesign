@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UI/UX Audit — Pranic Healing Ubud</title>
+<style>
+  @font-face { font-family: "Brandon"; src: url("../src/app/fonts/brandon-grot-w01-light.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Avenir"; src: url("../src/app/fonts/avenir-lt-w05_35-light.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Avenir"; src: url("../src/app/fonts/avenir-lt-w05_85-heavy.woff2") format("woff2"); font-weight: 700; }
+
+  :root {
+    --brand: #1a6351; --brand-dark: #115242; --sage: #8fc49f; --sage-light: #cedfcb; --mist: #eef4ec;
+    --ink: #16241f; --muted: #4b5d56; --line: #dbe5d8; --bg: #f7f9f6;
+    --high: #b42318; --high-bg: #fde8e6; --med: #9a5b00; --med-bg: #fdf0d9; --low: #1d5f8c; --low-bg: #e3eff8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Avenir", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: "Brandon", "Avenir", sans-serif; font-weight: 400; margin: 0; text-wrap: balance; }
+  a { color: var(--brand); }
+  code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  header.top { background: var(--brand); color: #fff; padding: 36px 0 28px; }
+  header.top h1 { font-size: clamp(30px, 4vw, 44px); letter-spacing: .1em; text-transform: uppercase; }
+  header.top p { margin: 8px 0 0; color: #ffffffcc; max-width: 70ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; font-size: 14px; color: #ffffffd9; }
+  .meta b { color: #fff; }
+
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: -22px 0 0; position: relative; }
+  .stat { background: #fff; border-radius: 10px; padding: 16px 18px; box-shadow: 0 6px 20px -12px rgb(11 58 47 / .35); }
+  .stat .n { font-family: "Brandon", sans-serif; font-size: 38px; line-height: 1; }
+  .stat .l { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+  .stat.high .n { color: var(--high); } .stat.med .n { color: var(--med); } .stat.low .n { color: var(--low); }
+
+  section.block { margin: 36px 0; }
+  section.block > h2 { font-size: 28px; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); margin-bottom: 14px; }
+
+  .priority { background: #fff; border-radius: 10px; padding: 6px 20px; }
+  .priority ol { margin: 0; padding: 0; list-style: none; counter-reset: p; }
+  .priority li { counter-increment: p; display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .priority li:last-child { border: 0; }
+  .priority li::before { content: counter(p); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: 14px; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; position: sticky; top: 0; background: var(--bg); padding: 10px 0; z-index: 2; }
+  .filters button { font: inherit; font-size: 14px; font-weight: 700; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 8px 16px; min-height: 40px; cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+  .issue { background: #fff; border-radius: 10px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 380px; overflow: hidden; border-left: 5px solid var(--line); }
+  .issue[data-sev="high"] { border-left-color: var(--high); }
+  .issue[data-sev="medium"] { border-left-color: #e59f2a; }
+  .issue[data-sev="low"] { border-left-color: #5b9bd5; }
+  .issue .body { padding: 18px 20px; }
+  .issue h3 { font-size: 21px; letter-spacing: .02em; color: var(--ink); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+  .tag { font-size: 12px; font-weight: 700; letter-spacing: .04em; border-radius: 6px; padding: 3px 8px; background: var(--mist); color: var(--brand-dark); }
+  .tag.id { background: var(--ink); color: #fff; }
+  .tag.status.fixed { background: #dcf3e3; color: #14663a; }
+  .tag.status.partly { background: #fdf0d9; color: #8a5300; }
+  .tag.status.client { background: #e3eff8; color: #1d5f8c; }
+  .tag.high { background: var(--high-bg); color: var(--high); } .tag.medium { background: var(--med-bg); color: var(--med); } .tag.low { background: var(--low-bg); color: var(--low); }
+  .where { font-size: 14px; color: var(--muted); margin: 6px 0 10px; }
+  .issue p { margin: 0 0 10px; }
+  .fix { background: var(--mist); border-radius: 8px; padding: 10px 12px; font-size: 15px; }
+  .fix b { color: var(--brand-dark); }
+  .issue figure { margin: 0; background: #0f2b23; display: flex; align-items: center; justify-content: center; }
+  .issue figure a { display: block; width: 100%; height: 100%; }
+  .issue figure img { width: 100%; height: 100%; max-height: 320px; object-fit: cover; object-position: top; display: block; }
+  .issue figure.contain img { object-fit: contain; background: #0f2b23; }
+  .issue figcaption { display: none; }
+  .issue pre { background: #0f2b23; color: #d7eadf; padding: 14px 16px; border-radius: 0; margin: 0; white-space: pre-wrap; align-self: stretch; display: flex; align-items: center; }
+  .issue.noimg { grid-template-columns: 1fr; }
+  .issue[hidden] { display: none; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { background: #fff; border-radius: 10px; padding: 18px 20px; }
+  .card h3 { font-size: 20px; color: var(--brand); margin-bottom: 8px; letter-spacing: .04em; text-transform: uppercase; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  td.num { font-variant-numeric: tabular-nums; }
+  @media (min-width: 861px) { td.num { white-space: nowrap; } }
+  .card, .issue .body { min-width: 0; overflow-wrap: anywhere; }
+  .good { color: var(--brand); font-weight: 700; }
+  footer { padding: 28px 0 48px; color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 860px) {
+    .summary { grid-template-columns: repeat(2, 1fr); }
+    .issue { grid-template-columns: 1fr; }
+    .issue figure img { max-height: 260px; }
+    .two { grid-template-columns: 1fr; }
+  }
+  @media print { .filters { display: none; } .issue { break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>UI / UX Audit</h1>
+    <p>Pranic Healing Ubud — one-page Next.js rebuild. Every finding below was observed in a real Chromium browser and is backed by a screenshot or a measurement.</p>
+    <div class="meta">
+      <span><b>Date</b> 22 Oct 2026</span>
+      <span><b>Build</b> production (<code style="color:#fff">next start</code>, localhost:3000)</span>
+      <span><b>Screens</b> 1440×900 · 1024×768 · 768×1024 @2× · 390×844 @3×</span>
+      <span><b>Tool</b> Vercel Labs agent-browser + automated DOM checks</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="summary" aria-label="Issue count by severity">
+    <div class="stat"><div class="n">25</div><div class="l">Issues found</div></div>
+    <div class="stat high"><div class="n">3</div><div class="l">High</div></div>
+    <div class="stat med"><div class="n">10</div><div class="l">Medium</div></div>
+    <div class="stat low"><div class="n">12</div><div class="l">Low</div></div>
+  </div>
+
+
+  <section class="block" id="status">
+    <h2>Status after fixes · 22 Oct 2026</h2>
+    <div class="card">
+      <p style="margin:0 0 12px">All fixes kept the existing design, theme, fonts, alignment and image placement. Re-running the same checks: low-contrast text <b>25 → 0</b>, elements covered by the WhatsApp button <b>21 → 0</b>, font sizes in use <b>15 → 11</b>, no horizontal scrolling, all 36 treatment/healer URLs return 200 and unknown URLs a real 404.</p>
+      <table>
+        <tr><th>Status</th><th>Issues</th></tr>
+        <tr><td><span class="tag status fixed">Fixed</span></td><td>18 — UX-01, 03 to 05, 08, 10 to 12, 15 to 18, 20 to 25</td></tr>
+        <tr><td><span class="tag status partly">Partly fixed</span></td><td>
+          <b>UX-02:</b> the video no longer plays for visitors who ask for reduced motion or data saving; the pause button was removed at your request.<br>
+          <b>UX-06:</b> stretched tiles now load sharp images with the subject in frame; the stretch itself stays, because rows must have no empty slots.<br>
+          <b>UX-09:</b> per-photo focal points even out the framing; the remaining style differences need a consistent photo set.<br>
+          <b>UX-13:</b> a Call button and a privacy policy are added; opening hours and street addresses need the client’s details.<br>
+          <b>UX-14:</b> the people side of the hero is no longer tinted green; the headline still crosses a person for a moment of the original video.<br>
+          <b>UX-19:</b> the founder story is cut to one short paragraph and the tablet photo is larger; the photo stays where it is.</td></tr>
+        <tr><td><span class="tag status client">Needs client photos</span></td><td><b>UX-07:</b> 19 originals are under 800 px. Drop higher-resolution files into <code>media-src/images</code> and run <code>npm run assets:optimize</code>.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Fix these first</h2>
+    <div class="priority">
+      <ol>
+        <li><span><b>Make treatments and healers indexable</b> — the 36 old pages now redirect to <code>/#…</code> fragments, which Google ignores (UX-01).</span></li>
+        <li><span><b>Give the hero video a pause button and respect “reduce motion”</b> — accessibility failure on the first screen (UX-02).</span></li>
+        <li><span><b>Make tile titles readable on every photo</b> — the main way into services (UX-03).</span></li>
+        <li><span><b>Remove the empty gaps and overlaps</b> — detox cards on phones, WhatsApp button over “Book” at laptop widths, stretched last-row tiles (UX-04, 05, 06).</span></li>
+        <li><span><b>Request higher-resolution photos</b> and re-crop healer portraits to one style (UX-07, 09).</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="issues">
+    <h2>All issues</h2>
+    <div class="filters" role="group" aria-label="Filter by severity">
+      <button type="button" data-filter="all" aria-pressed="true">All 25</button>
+      <button type="button" data-filter="high" aria-pressed="false">High 3</button>
+      <button type="button" data-filter="medium" aria-pressed="false">Medium 10</button>
+      <button type="button" data-filter="low" aria-pressed="false">Low 12</button>
+    </div>
+
+    <!-- HIGH -->
+    <article class="issue" data-sev="high">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-01</span><span class="tag status fixed">Fixed</span><span class="tag high">High</span><span class="tag">SEO</span></div>
+        <h3>Treatments and healers are no longer indexable pages</h3>
+        <div class="where">Whole site · all screen sizes</div>
+        <p>The 22 treatments and 12 healers now live behind URL fragments such as <code>/#copy-of-pranic-healing</code>. Search engines ignore everything after “#”, so all 36 old pages effectively redirect to the homepage and their existing Google rankings (e.g. “acupuncture Ubud”) will drop away.</p>
+        <p>There is also no <code>robots.txt</code>, no <code>sitemap.xml</code> and no canonical tag.</p>
+        <div class="fix"><b>Fix:</b> keep the one-page design but also prerender a light page per treatment/healer at its original URL (same content as the panel, self-canonical). At minimum add <code>app/sitemap.ts</code>, <code>app/robots.ts</code> and a canonical URL.</div>
+      </div>
+      <pre>GET /copy-of-pranic-healing
+→ 308  Location: /#copy-of-pranic-healing
+
+GET /robots.txt    → 404
+GET /sitemap.xml   → 404
+&lt;link rel="canonical"&gt; → missing</pre>
+    </article>
+
+    <article class="issue" data-sev="high">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-02</span><span class="tag status partly">Partly fixed</span><span class="tag high">High</span><span class="tag">Accessibility</span><span class="tag">Performance</span></div>
+        <h3>Hero video can’t be paused and ignores “reduce motion”</h3>
+        <div class="where">Hero · all screen sizes</div>
+        <p>The background video loops forever with no pause control (WCAG 2.2.2). With the operating-system “reduce motion” setting on, it still autoplays — verified: <code>reducedMotion: true, heroPlaying: true, pauseControl: false</code>.</p>
+        <p>On phones it also starts a 3.2 MB download on mobile data straight away.</p>
+        <div class="fix"><b>Fix:</b> show the poster image instead of the video when <code>prefers-reduced-motion</code> or Save-Data is on, add a small pause/play button, and consider a shorter 20–30 s loop for phones.</div>
+      </div>
+      <figure><a href="screenshots/issue-hero-t8.jpg" target="_blank"><img src="screenshots/issue-hero-t8.jpg" alt="Hero with looping background video and no pause control" loading="lazy"></a></figure>
+    </article>
+
+    <article class="issue" data-sev="high">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-03</span><span class="tag status fixed">Fixed</span><span class="tag high">High</span><span class="tag">Visual</span><span class="tag">Legibility</span></div>
+        <h3>Service titles are hard to read on busy or bright photos</h3>
+        <div class="where">Services grid, Online tiles · all screen sizes (worst on phones)</div>
+        <p>Thin Brandon Light uppercase titles sit on photos with only a light tint. On busy images (Guidance Card Reading’s tarot cards, Vedic Astrology’s purple graphics) and bright ones (Silver Age Yoga, Lymphatic Drainage, Hatha Yoga, Yoga Online Class) the letters dissolve into the picture.</p>
+        <p>146–168 text elements sit on photos, with no guaranteed contrast.</p>
+        <div class="fix"><b>Fix:</b> use a stronger bottom-weighted scrim (≈60–70% behind the text), set tile titles in a heavier weight, or place title + price on a solid green strip at the bottom of each tile.</div>
+      </div>
+      <figure><a href="screenshots/crop-tile-legibility.jpg" target="_blank"><img src="screenshots/crop-tile-legibility.jpg" alt="Tile titles over tarot cards and astrology graphics" loading="lazy"></a></figure>
+    </article>
+
+    <!-- MEDIUM -->
+    <article class="issue" data-sev="medium">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-04</span><span class="tag status fixed">Fixed</span><span class="tag medium">Medium</span><span class="tag">Spacing</span></div>
+        <h3>Empty gap inside detox cards on phones and tablets</h3>
+        <div class="where">Detox · 390–1023 px</div>
+        <p>In the swipe row every card stretches to the height of the tallest one (Gentle Trauma Release), so Made Pure shows ≈180 px of empty green between its treatments and its price.</p>
+        <div class="fix"><b>Fix:</b> let swipe cards size to their content (<code>align-items: start</code>), or place the price row directly under the treatments.</div>
+      </div>
+      <figure><a href="screenshots/m-detox-700.jpg" target="_blank"><img src="screenshots/m-detox-700.jpg" alt="Made Pure detox card with a large empty gap above the price" loading="lazy"></a></figure>
+    </article>
+
+    <article class="issue" data-sev="medium">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-05</span><span class="tag status fixed">Fixed</span><span class="tag medium">Medium</span><span class="tag">Layout</span><span class="tag">Overlap</span></div>
+        <h3>Floating WhatsApp button covers buttons at laptop widths</h3>
+        <div class="where">Detox, Services, Healers, Contact, Footer · 1024–1279 px</div>
+        <p>At these widths the content reaches the screen edge where the fixed WhatsApp button sits. It covers half of the Gentle Trauma Release “Book” button and can sit on top of 21 links (right-hand tiles, healer cards, contact cards, the footer’s “Back to top”).</p>
+        <div class="fix"><b>Fix:</b> add right padding to the content at those widths, hide the button while a CTA or the footer is underneath it, or move it into the header on laptops.</div>
+      </div>
+      <figure><a href="screenshots/issue-fab-1024.jpg" target="_blank"><img src="screenshots/crop-fab-1024.jpg" alt="WhatsApp button covering the Book button on a detox card" loading="lazy" style="object-position:center"></a></figure>
+    </article>
+
+    <article class="issue" data-sev="medium">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-06</span><span class="tag status partly">Partly fixed</span><span class="tag medium">Medium</span><span class="tag">Layout</span><span class="tag">Images</span></div>
+        <h3>Last-row tiles stretch to random sizes</h3>
+        <div class="where">Services grid · desktop and tablet</div>
+        <p>To avoid empty slots, leftover tiles grow. In “All”, Hatha Yoga and Pets become double-width (560 px), so they look featured for no reason. They also load an image sized for a quarter-width tile, which renders soft (0.64× sharpness), and Hatha Yoga crops to a faceless torso.</p>
+        <p>Filtered views give uneven rows, e.g. Energy healing shows 4 narrow tiles then 3 wide ones.</p>
+        <div class="fix"><b>Fix:</b> keep one tile size and fill a short last row with a purposeful tile, such as “Not sure which? Ask us on WhatsApp” or a package teaser. If tiles must stretch, give them a matching <code>sizes</code> value and a better crop.</div>
+      </div>
+      <figure><a href="screenshots/d-service-900.jpg" target="_blank"><img src="screenshots/d-service-900.jpg" alt="Hatha Yoga and Pets tiles stretched to double width" loading="lazy" style="object-position:bottom"></a></figure>
+    </article>
+
+    <article class="issue" data-sev="medium">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-07</span><span class="tag status client">Needs client photos</span><span class="tag medium">Medium</span><span class="tag">Images</span></div>
+        <h3>Many original photos are too small for modern screens</h3>
+        <div class="where">Services, Healers, Online, Offering, Founder · phones and retina screens</div>
+        <p>19 source photos are under 800 px on their long edge. Examples: Deep Emotion Release 399×597, Ida Bagus Aji 432×624, Made Santika 445×643, Twin Hearts 612×558, Yuni 528×763, and most service cards at 522×782.</p>
+        <p>On a 3× phone these display at 17–36% of the resolution the screen needs, so they look soft next to the sharp text.</p>
+        <div class="fix"><b>Fix:</b> ask the client for originals at least 1600 px wide, drop them into <code>media-src/images</code>, and run <code>npm run assets:optimize</code>.</div>
+      </div>
+      <figure><a href="screenshots/m-healers.jpg" target="_blank"><img src="screenshots/m-healers.jpg" alt="Healer portraits on a phone, several soft" loading="lazy"></a></figure>
+    </article>
+
+    <article class="issue" data-sev="medium">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-08</span><span class="tag status fixed">Fixed</span><span class="tag medium">Medium</span><span class="tag">Images</span><span class="tag">Mobile</span></div>
+        <h3>Package photos are squeezed into narrow strips on phones</h3>
+        <div class="where">Packages · 390 px</div>
+        <p>The photo column is only 123 px wide, so 57–65% of every image is cropped away. Subjects such as hands, needles and faces become unrecognisable fragments.</p>
+        <div class="fix"><b>Fix:</b> on phones, put a short 16:9 photo above the text, or use a small square thumbnail beside the title.</div>
+      </div>
+      <figure><a href="screenshots/m-packages.jpg" target="_blank"><img src="screenshots/m-packages.jpg" alt="Package cards on a phone with heavily cropped photos" loading="lazy"></a></figure>
+    </article>
+
+    <article class="issue" data-sev="medium">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-09</span><span class="tag status partly">Partly fixed</span><span class="tag medium">Medium</span><span class="tag">Images</span><span class="tag">Consistency</span></div>
+        <h3>Healer portraits don’t match each other</h3>
+        <div class="where">Healers · all screen sizes</div>
+        <p>Portraits mix full-body garden shots, indoor shots and close-up selfies, each with different light and backgrounds. Made Santika’s forehead is cut off and Wayan’s crop is very tight.</p>
+        <p>The grid looks uneven even though the cards themselves are identical.</p>
+        <div class="fix"><b>Fix:</b> re-crop every portrait to head-and-shoulders with the same headroom (per-photo <code>object-position</code>), or arrange a short photo session in one consistent style.</div>
+      </div>
+      <figure><a href="screenshots/d-healers-800.jpg" target="_blank"><img src="screenshots/d-healers-800.jpg" alt="Healer grid with inconsistent portrait styles" loading="lazy"></a></figure>
+    </article>
+
+    <article class="issue" data-sev="medium">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-10</span><span class="tag status fixed">Fixed</span><span class="tag medium">Medium</span><span class="tag">Images</span></div>
+        <h3>Off-style and repeated images</h3>
+        <div class="where">Offering, Online, Packages</div>
+        <ul style="margin:0 0 10px;padding-left:18px">
+          <li><b>Twin Hearts:</b> a stock “globe between hands” composite that looks like clip art next to the real photography.</li>
+          <li><b>Pranic Healing photo:</b> appears three times, on its service tile, inside its panel, and on the Pranic Distant Healing tile directly below.</li>
+          <li><b>Shared photos:</b> one acupuncture photo serves both a package and Healing with Heart, and the Intuitive Touch photo doubles as the Chakra package photo.</li>
+          <li><b>Yoga Online tile:</b> grey and washed out under the overlay.</li>
+        </ul>
+        <div class="fix"><b>Fix:</b> use a real photo of a group meditation for Twin Hearts, and give each card its own image.</div>
+      </div>
+      <figure><a href="screenshots/d-compassion.jpg" target="_blank"><img src="screenshots/d-compassion.jpg" alt="Twin Hearts stock globe image beside a real photograph" loading="lazy"></a></figure>
+    </article>
+
+    <article class="issue" data-sev="medium">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-11</span><span class="tag status fixed">Fixed</span><span class="tag medium">Medium</span><span class="tag">Alignment</span><span class="tag">Mobile</span></div>
+        <h3>Hero facts strip wraps awkwardly on phones</h3>
+        <div class="where">Hero · 390 px (the first screen)</div>
+        <p>The ★ drops underneath “5.0”, and every label wraps to two lines, so the four facts don’t line up with each other.</p>
+        <div class="fix"><b>Fix:</b> keep value and star together (<code>white-space: nowrap</code>) and shorten the labels on phones to “Treatments”, “Healers”, “Locations” and “Reviews”.</div>
+      </div>
+      <figure class="contain"><a href="screenshots/m-top.jpg" target="_blank"><img src="screenshots/crop-hero-facts-mobile.jpg" alt="Facts strip on a phone with the star wrapped below 5.0" loading="lazy" style="object-fit:contain"></a></figure>
+    </article>
+
+    <article class="issue" data-sev="medium">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-12</span><span class="tag status fixed">Fixed</span><span class="tag medium">Medium</span><span class="tag">Accessibility</span></div>
+        <h3>Keyboard focus is almost invisible on green sections</h3>
+        <div class="where">Services, Healers, Contact (sage backgrounds)</div>
+        <p>The focus ring is a 2 px sage line (#8FC49F). On the sage section background (#CEDFCB) that is about 1.4:1 contrast, so keyboard users can’t see which tile is selected. The screenshot shows the first tile focused.</p>
+        <div class="fix"><b>Fix:</b> use a dark green (#115242) ring with a thin white inner ring so it shows on every background.</div>
+      </div>
+      <figure><a href="screenshots/issue-focus-tile.jpg" target="_blank"><img src="screenshots/crop-focus-ring.jpg" alt="Barely visible focus ring around the Pranic Healing tile" loading="lazy"></a></figure>
+    </article>
+
+    <article class="issue" data-sev="medium">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-13</span><span class="tag status partly">Partly fixed</span><span class="tag medium">Medium</span><span class="tag">Content</span><span class="tag">UX</span></div>
+        <h3>Key visit information is missing</h3>
+        <div class="where">Contact, Footer</div>
+        <p>There are no opening hours, no street address or map, no tap-to-call link (WhatsApp only) and no privacy policy. For a walk-in clinic, hours and directions are among the first things visitors look for.</p>
+        <div class="fix"><b>Fix:</b> add hours and street addresses to the two location cards, a small map, a <code>tel:</code> link, and a short privacy page linked from the footer.</div>
+      </div>
+      <figure><a href="screenshots/d-contact.jpg" target="_blank"><img src="screenshots/d-contact.jpg" alt="Contact section without hours or map" loading="lazy"></a></figure>
+    </article>
+
+    <!-- LOW -->
+    <article class="issue" data-sev="low">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-14</span><span class="tag status partly">Partly fixed</span><span class="tag low">Low</span><span class="tag">Visual</span></div>
+        <h3>Hero overlay tints people green, and the headline collides with them</h3>
+        <div class="where">Hero · desktop</div>
+        <p>The green wash over the whole frame gives skin an unnatural green cast. In some moments (≈44 s into the loop) a person sits directly behind “HEALING”.</p>
+        <div class="fix"><b>Fix:</b> use a neutral dark gradient on the text side only, and position the video so people stay on the right.</div>
+      </div>
+      <figure><a href="screenshots/issue-hero-t44.jpg" target="_blank"><img src="screenshots/issue-hero-t44.jpg" alt="Hero frame with a person behind the headline" loading="lazy"></a></figure>
+    </article>
+
+    <article class="issue" data-sev="low">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-15</span><span class="tag status fixed">Fixed</span><span class="tag low">Low</span><span class="tag">Alignment</span><span class="tag">Spacing</span></div>
+        <h3>Detox price pill and Book button are misaligned</h3>
+        <div class="where">Detox · desktop</div>
+        <p>The white price pill (40 px tall) and the Book button (36 px) don’t share a centre line. The shorter cards also still leave 40–60 px of empty space above them.</p>
+        <div class="fix"><b>Fix:</b> give both the same 44 px height and centre them on one line.</div>
+      </div>
+      <figure><a href="screenshots/d-detox-500.jpg" target="_blank"><img src="screenshots/crop-detox-footer-row.jpg" alt="Price pills and Book buttons at different heights" loading="lazy" style="object-position:center"></a></figure>
+    </article>
+
+    <article class="issue noimg" data-sev="low">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-16</span><span class="tag status fixed">Fixed</span><span class="tag low">Low</span><span class="tag">Accessibility</span><span class="tag">Contrast</span></div>
+        <h3>Some text falls just below AA contrast</h3>
+        <div class="where">Packages, Detox, Footer</div>
+        <table>
+          <tr><th>Text</th><th>Size</th><th>Contrast</th></tr>
+          <tr><td>Package goal and duration (“Calming and rebalancing”, “75 min”)</td><td class="num">14 px</td><td class="num">4.29 : 1</td></tr>
+          <tr><td>Melukat subtitle (sage on green)</td><td class="num">16 px</td><td class="num">3.58 : 1</td></tr>
+          <tr><td>Detox “Includes” / “Treatments” labels</td><td class="num">12 px</td><td class="num">≈3.9 : 1</td></tr>
+          <tr><td>Footer headings (“Explore”, “Visit &amp; contact”)</td><td class="num">12 px</td><td class="num">3.95 : 1</td></tr>
+          <tr><td>Footer copyright and “Back to top”</td><td class="num">14 px</td><td class="num">4.40 : 1</td></tr>
+        </table>
+        <p style="margin-top:10px">WCAG AA requires 4.5 : 1 for text of this size.</p>
+        <div class="fix"><b>Fix:</b> darken each of these colours one step (or raise the opacity on the dark sections).</div>
+      </div>
+    </article>
+
+    <article class="issue noimg" data-sev="low">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-17</span><span class="tag status fixed">Fixed</span><span class="tag low">Low</span><span class="tag">Usability</span><span class="tag">Mobile</span></div>
+        <h3>Touch targets smaller than 44 px</h3>
+        <div class="where">Services filters, Packages, Detox, Footer, Header (phones)</div>
+        <table>
+          <tr><th>Element</th><th>Count</th><th>Size</th></tr>
+          <tr><td>Service filter pills</td><td class="num">5</td><td class="num">40 px tall</td></tr>
+          <tr><td>“Book” buttons on package and detox cards</td><td class="num">13</td><td class="num">36 px tall</td></tr>
+          <tr><td>Footer text links</td><td class="num">12</td><td class="num">18 px tall</td></tr>
+          <tr><td>Footer social icons</td><td class="num">3</td><td class="num">40 × 40</td></tr>
+          <tr><td>Header “Book” link on phones</td><td class="num">1</td><td class="num">58 × 20</td></tr>
+        </table>
+        <div class="fix" style="margin-top:10px"><b>Fix:</b> give interactive elements a minimum height of 44 px on touch screens. Padding can grow without changing the look.</div>
+      </div>
+    </article>
+
+    <article class="issue noimg" data-sev="low">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-18</span><span class="tag status fixed">Fixed</span><span class="tag low">Low</span><span class="tag">Typography</span></div>
+        <h3>Too many font sizes</h3>
+        <div class="where">Whole site</div>
+        <p>15 different font sizes are in use: 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 30, 36, 44, 80 and 88 px. Seven of them sit between 12 and 18 px. Differences that small read as inconsistency rather than hierarchy.</p>
+        <div class="fix"><b>Fix:</b> collapse to about six steps, e.g. 12 · 14 · 16 · 20 · 28 · 44 (plus the hero size).</div>
+      </div>
+    </article>
+
+    <article class="issue" data-sev="low">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-19</span><span class="tag status partly">Partly fixed</span><span class="tag low">Low</span><span class="tag">Spacing</span><span class="tag">Content</span></div>
+        <h3>Founder: empty sides on tablet, long paragraph on phones</h3>
+        <div class="where">Founder · 768–1023 px and 390 px</div>
+        <p>On tablets the photo sits centred with ≈175 px of blank white on each side. On phones the story paragraph runs 7–8 lines, which breaks the “no long paragraphs” rule.</p>
+        <div class="fix"><b>Fix:</b> place the photo beside the credentials on tablets, and trim the story to two short sentences or bullets.</div>
+      </div>
+      <figure><a href="screenshots/issue-founder-768.jpg" target="_blank"><img src="screenshots/issue-founder-768.jpg" alt="Founder photo centred with empty space either side on tablet" loading="lazy" style="object-position:center"></a></figure>
+    </article>
+
+    <article class="issue noimg" data-sev="low">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-20</span><span class="tag status fixed">Fixed</span><span class="tag low">Low</span><span class="tag">UX</span></div>
+        <h3>Tiles don’t look clickable</h3>
+        <div class="where">Services, Online, Healers</div>
+        <p>Nothing on a tile says it opens more detail: no “View”, arrow or plus icon. On touch screens there is no hover cue at all, so visitors may treat the grid as decoration.</p>
+        <div class="fix"><b>Fix:</b> add a small “Details →” or “+” marker to each tile and card.</div>
+      </div>
+    </article>
+
+    <article class="issue" data-sev="low">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-21</span><span class="tag status fixed">Fixed</span><span class="tag low">Low</span><span class="tag">Spacing</span><span class="tag">Mobile</span></div>
+        <h3>Gaps in the details drawer and the mobile menu</h3>
+        <div class="where">Details drawer and mobile menu · phones</div>
+        <p>Short drawers leave ≈140 px of white above the pinned Book bar, and the close button shows a green focus ring the moment the drawer opens. The mobile menu leaves ≈250 px empty between the list and its WhatsApp/Email buttons.</p>
+        <div class="fix"><b>Fix:</b> let the Book bar follow the content when the content is short, show the ring only for keyboard focus, and place the menu buttons directly under the list.</div>
+      </div>
+      <figure><a href="screenshots/issue-drawer-mobile.jpg" target="_blank"><img src="screenshots/issue-drawer-mobile.jpg" alt="Drawer on a phone with empty space above the Book bar" loading="lazy" style="object-position:bottom"></a></figure>
+    </article>
+
+    <article class="issue" data-sev="low">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-22</span><span class="tag status fixed">Fixed</span><span class="tag low">Low</span><span class="tag">UX</span><span class="tag">Mobile</span></div>
+        <h3>Filter row looks cut off on phones</h3>
+        <div class="where">Services · 390 px</div>
+        <p>The filter pills run off the right edge (“Massage &amp; bodyw…”) with no fade or arrow, so the row looks clipped rather than scrollable.</p>
+        <div class="fix"><b>Fix:</b> add a soft fade on the right edge, or let the pills wrap onto two rows.</div>
+      </div>
+      <figure><a href="screenshots/m-service.jpg" target="_blank"><img src="screenshots/m-service.jpg" alt="Filter pills cut off at the right edge on a phone" loading="lazy"></a></figure>
+    </article>
+
+    <article class="issue" data-sev="low">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-23</span><span class="tag status fixed">Fixed</span><span class="tag low">Low</span><span class="tag">Content</span></div>
+        <h3>Contact details repeated back-to-back</h3>
+        <div class="where">Contact + Footer</div>
+        <p>WhatsApp, email and both locations appear in the Contact section and again in the footer directly below it. The footer also repeats the full header menu.</p>
+        <div class="fix"><b>Fix:</b> keep the footer to logo, socials, a short menu and legal links.</div>
+      </div>
+      <figure><a href="screenshots/d-footer.jpg" target="_blank"><img src="screenshots/d-footer.jpg" alt="Contact section followed by a footer repeating the same details" loading="lazy" style="object-position:bottom"></a></figure>
+    </article>
+
+    <article class="issue noimg" data-sev="low">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-24</span><span class="tag status fixed">Fixed</span><span class="tag low">Low</span><span class="tag">Accessibility</span></div>
+        <h3>Screen-reader names repeat, and the menu button lacks its state</h3>
+        <div class="where">Healers, Header</div>
+        <p>Healer cards announce the name twice, e.g. “I Made Nawa I Made Nawa Detox, Pranic Healing &amp; acupuncture”, because the photo’s alt text repeats the heading. The mobile menu button has no <code>aria-expanded</code> state.</p>
+        <div class="fix"><b>Fix:</b> use an empty alt on card photos (the name is already in the heading) and add <code>aria-expanded</code> to the menu button.</div>
+      </div>
+    </article>
+
+    <article class="issue noimg" data-sev="low">
+      <div class="body">
+        <div class="tags"><span class="tag id">UX-25</span><span class="tag status fixed">Fixed</span><span class="tag low">Low</span><span class="tag">Brand</span></div>
+        <h3>Favicon is not square</h3>
+        <div class="where">Browser tab and phone home screen</div>
+        <p>The icon is the 160×152 logo, and there is no 180×180 <code>apple-touch-icon</code>, so it appears letterboxed and soft in tabs and on phone home screens.</p>
+        <div class="fix"><b>Fix:</b> export a square 512 px icon plus an apple icon from the logo artwork.</div>
+      </div>
+    </article>
+  </section>
+
+  <section class="block">
+    <h2>What’s working</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Layout &amp; behaviour</h3>
+        <ul>
+          <li><span class="good">No horizontal scrolling</span> at 390, 768, 1024 or 1440 px.</li>
+          <li>Every section uses the same padding (60 px desktop, 40 px phone), and menu links land flush under the header.</li>
+          <li>All 36 detail panels open by click and from their old URL; Back, Esc and ✕ all return to the page.</li>
+          <li>No line of text exceeds 85 characters.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Quality &amp; speed</h3>
+        <ul>
+          <li><span class="good">0 console errors</span> and 0 failed requests; all 80 images load and have alt text.</li>
+          <li>One H1 and no skipped heading levels.</li>
+          <li><span class="good">Layout shift (CLS) 0.</span> First load is ≈250 KB on a phone and ≈370 KB on desktop before the video, with 144 KB of JavaScript.</li>
+          <li>WhatsApp and email booking links are pre-filled for every treatment, package and healer.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Deploy size after optimisation</h2>
+    <div class="card">
+      <table>
+        <tr><th></th><th>Before</th><th>After</th></tr>
+        <tr><td>Files shipped in <code>public/media</code></td><td class="num">25 MB (plus 95 MB of originals in the project)</td><td class="num"><b>10.6 MB</b></td></tr>
+        <tr><td>Images</td><td class="num">102 JPEG/PNG · 14.2 MB</td><td class="num">98 used · WebP ≤1200 px · <b>4.9 MB</b></td></tr>
+        <tr><td>Hero video</td><td class="num">4.9 MB (46 MB source)</td><td class="num"><b>3.2 MB</b></td></tr>
+        <tr><td>Healing video</td><td class="num">4.7 MB (52 MB source)</td><td class="num"><b>2.4 MB</b></td></tr>
+        <tr><td>Image widths Vercel generates per photo</td><td class="num">15</td><td class="num"><b>8</b>, cached for 31 days</td></tr>
+        <tr><td>Originals and this report</td><td>inside the deployable project</td><td><code>media-src/</code> and <code>audit/</code>, excluded by <code>.vercelignore</code></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>How this was tested</h2>
+    <div class="card">
+      <ul>
+        <li><b>Browser:</b> headless Chromium driven by Vercel Labs <code>agent-browser</code>, against the production build.</li>
+        <li><b>Screen sizes:</b> desktop 1440×900, laptop 1024×768, tablet 768×1024 at 2× and phone 390×844 at 3×.</li>
+        <li><b>Automated DOM checks at each size:</b>
+          <ul>
+            <li>overflow;</li>
+            <li>tap-target sizes;</li>
+            <li>WCAG text contrast on solid backgrounds;</li>
+            <li>elements the fixed button can cover;</li>
+            <li>image sharpness (source pixels vs displayed pixels × device ratio) and crop percentage;</li>
+            <li>heading outline, line length, section padding and the font sizes in use;</li>
+            <li>LCP, CLS and page weight.</li>
+          </ul>
+        </li>
+        <li><b>Manual checks:</b>
+          <ul>
+            <li>keyboard focus;</li>
+            <li>reduced-motion emulation;</li>
+            <li>video frames at 8 s, 27 s and 44 s;</li>
+            <li>every service filter;</li>
+            <li>all 36 drawer panels;</li>
+            <li>the mobile menu.</li>
+          </ul>
+        </li>
+        <li><b>Not covered:</b> real iOS/Android devices, a screen reader walkthrough (NVDA/VoiceOver), and Lighthouse on the live Vercel URL. Worth repeating after deployment.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">All screenshots are in <code>audit/screenshots/</code>; click any image to open it full size.</footer>
+
+<script>
+  const buttons = document.querySelectorAll(".filters button");
+  buttons.forEach((b) =>
+    b.addEventListener("click", () => {
+      buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      const f = b.dataset.filter;
+      document.querySelectorAll(".issue").forEach((i) => (i.hidden = f !== "all" && i.dataset.sev !== f));
+    }),
+  );
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Original downloads (~95 MB) — the site only ships the optimized copies in public/media.
+media-src
+# UI/UX audit report and its screenshots.
+audit
+node_modules
+.next
+*.log
